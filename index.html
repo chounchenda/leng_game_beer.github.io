@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tiến Lên Miền Nam - Southern Rules Card Game</title>
+<style>
+:root{--wine1:#6b1426;--wine2:#2b0812;--gold:#f2c14e;--jade:#3fcf9b;--cream:#fff3dc;--panel:rgba(26,6,12,.82);--line:rgba(255,236,200,.18);--cw:min(9.4vw,68px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--cream);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,#4a0f1e,#12040a 75%)}
+button{font:inherit;cursor:pointer;color:inherit}
+.view{position:fixed;inset:0;display:none;flex-direction:column;align-items:center}
+.view.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* cards */
+.card{width:var(--cw);height:calc(var(--cw)*1.42);flex:none;position:relative;border-radius:9%;background:linear-gradient(160deg,#fff,#f1e8d6);color:#1d1a24;box-shadow:0 3px 8px rgba(0,0,0,.5);font-weight:900;transition:transform .14s,box-shadow .14s}
+.card.red{color:#c8283a}
+.card .tl{position:absolute;left:8%;top:5%;font-size:calc(var(--cw)*.3);line-height:.95;text-align:center}
+.card .tl b{display:block;font-size:1.08em}
+.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.6);opacity:.92}
+.card.back{background:repeating-linear-gradient(45deg,#c8283a 0 6px,#8d1426 6px 12px);border:3px solid #fff3dc}
+.card.back>*{display:none}
+
+/* lobby */
+#lobby{justify-content:center;gap:2.2vmin;padding:3vmin;overflow:auto}
+.fan{position:relative;height:min(30vw,150px);width:min(70vw,340px);margin-bottom:1vmin}
+.fan .card{position:absolute;left:50%;bottom:0;--cw:min(17vw,84px);transform-origin:50% 125%}
+h1.logo{margin:0;font-size:min(14vw,68px);line-height:1;font-weight:900;letter-spacing:-.02em;text-align:center;color:var(--cream);text-shadow:0 5px 0 rgba(0,0,0,.4)}
+h1.logo span{color:var(--gold);filter:drop-shadow(0 0 14px rgba(242,193,78,.5))}
+.tag{color:#f0c9a0;letter-spacing:.28em;font-size:12px;text-transform:uppercase;margin-top:-1vmin}
+.panel{width:min(92vw,420px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:min(5vw,24px);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.txt{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--cream);font:inherit;font-weight:700;font-size:17px;outline:none;user-select:text}
+.txt:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+.btn{background:var(--gold);color:#2a1300;font-weight:900;font-size:16px;border:0;border-radius:14px;padding:13px 18px;box-shadow:0 4px 0 #a67a14;transition:transform .1s,filter .1s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a67a14}
+.btn.alt{background:#4a2433;color:var(--cream);box-shadow:0 4px 0 #240c16}
+.btn.jade{background:var(--jade);color:#03281b;box-shadow:0 4px 0 #1d8c66}
+.btn:disabled{opacity:.35;pointer-events:none}
+.link{background:none;border:0;color:#e4bfa0;text-decoration:underline;font-size:15px;padding:6px}
+.note{margin:0;font-size:12.5px;color:#cfa98e;text-align:center}
+.two{display:flex;gap:10px}.two>*{flex:1}
+
+/* table */
+#game{--cw:min(9.4vw,68px)}
+#top{width:100%;display:flex;align-items:center;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 12px 6px;gap:8px}
+#top .t{font-weight:900;font-size:18px}#top .t span{color:var(--gold)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+.pill:hover{border-color:var(--gold)}
+#felt{flex:1;width:calc(100% - 20px);margin:0 10px;min-height:0;border-radius:36px;background:radial-gradient(ellipse at 50% 40%,var(--wine1),var(--wine2) 90%);border:6px solid #3a1f10;box-shadow:inset 0 0 70px rgba(0,0,0,.6),0 14px 36px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(66px,1fr) 3fr minmax(66px,1fr);grid-template-rows:auto 1fr;padding:8px;gap:4px;position:relative}
+.seat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:opacity .2s}
+.seat.out{opacity:.55}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#1c0a10;border:3px solid transparent;transition:all .2s}
+.seat.turn .av{border-color:#fff;box-shadow:0 0 0 4px var(--gold),0 0 24px var(--gold);transform:scale(1.1)}
+.nm{font-weight:800;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800}
+.cnt .card{--cw:20px}
+.st{font-size:11px;font-weight:900;border-radius:99px;padding:2px 9px;background:rgba(0,0,0,.4);min-height:19px}
+.st.win{background:var(--gold);color:#2a1300}
+.sc{font-size:12px;color:#f0c9a0}
+#s2{grid-column:1/4;grid-row:1}#s3{grid-column:1;grid-row:2;justify-content:center}#s1{grid-column:3;grid-row:2;justify-content:center}
+#center{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}
+#pile{display:flex;justify-content:center;align-items:flex-end;min-height:calc(var(--cw)*1.5)}
+#pile .card{margin-left:calc(var(--cw)*-.38)}#pile .card:first-child{margin-left:0}
+#pile.drop .card{animation:drop .25s ease}
+@keyframes drop{from{transform:translateY(-34px) scale(1.15);opacity:0}to{transform:none;opacity:1}}
+#plbl{font-size:14px;font-weight:700;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:99px;text-align:center;min-height:25px}
+#banner{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:min(11vw,64px);font-weight:900;font-style:italic;color:var(--gold);-webkit-text-stroke:2px #3a0d00;text-shadow:0 5px 0 #a02a10,0 0 30px var(--gold);pointer-events:none;opacity:0;transform:scale(.4) rotate(-6deg)}
+#banner.go{animation:ban 1.3s ease}
+@keyframes ban{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}15%{opacity:1;transform:scale(1) rotate(-6deg)}75%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(-6deg)}}
+#felt.shake{animation:sh .5s}
+@keyframes sh{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+#tbar{width:min(92%,520px);height:9px;border-radius:99px;background:rgba(255,255,255,.12);margin:4px auto 0;position:relative;overflow:hidden;visibility:hidden}
+#tbar.on{visibility:visible}
+#tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c98a1a,var(--gold));border-radius:99px}
+#tbar.low i{background:linear-gradient(90deg,#9c1c2c,#ff5a5a)}
+#tbar b{position:absolute;right:8px;top:-4px;font-size:11px;line-height:17px;color:#2a1300;mix-blend-mode:normal}
+#tsec{width:100%;text-align:center;font-weight:900;font-size:13px;color:var(--gold);min-height:16px}
+#tsec.low{color:#ff8d8d}
+#status{width:100%;text-align:center;font-weight:900;font-size:16px;padding:6px 10px 0;min-height:28px}
+#status.you{color:var(--gold)}
+#acts{display:flex;gap:8px;justify-content:center;padding:4px 8px;flex-wrap:wrap}
+#acts .btn{padding:11px 16px;font-size:15px}
+#hand{width:100%;display:flex;justify-content:center;padding:16px 6px calc(10px + env(safe-area-inset-bottom));min-height:calc(var(--cw)*1.42 + 42px)}
+#hand .card{margin-left:calc(var(--cw)*-.46);cursor:pointer}
+#hand .card:first-child{margin-left:0}
+#hand .card:hover{transform:translateY(-8px)}
+#hand .card.sel{transform:translateY(-24px);box-shadow:0 0 0 3px var(--gold),0 8px 14px rgba(0,0,0,.5)}
+#hand .card.hint{box-shadow:0 0 0 3px var(--jade),0 8px 14px rgba(0,0,0,.5)}
+@media(max-width:560px){#felt{grid-template-columns:60px 1fr 60px;border-width:4px;border-radius:26px}.av{width:36px;height:36px;font-size:16px}#acts .btn{padding:10px 12px;font-size:14px}}
+
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,2,6,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:3vmin}
+.ov.on{display:flex;animation:in .25s}
+.box{background:#2a0c16;border:1px solid var(--line);border-radius:22px;padding:22px;width:min(94vw,560px);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font-size:26px;text-align:center}
+.box h3{margin:8px 0 2px;color:var(--gold);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.box p,.box li{font-size:14.5px;line-height:1.5;color:#f3dcc4;margin:0}
+.box ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.box table{width:100%;border-collapse:collapse;font-size:14px}
+.box th{color:var(--gold);text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px}
+.box td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+.box tr.me td{color:var(--gold);font-weight:900}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pos{color:#7ff0bf}.neg{color:#ff8d8d}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1;background:#40202c;border:0;border-radius:99px;padding:8px 6px;font-weight:800;font-size:13px}
+.tabs button.on{background:var(--gold);color:#2a1300}
+.ex{display:flex;align-items:center;gap:0;--cw:24px;margin-top:5px;flex-wrap:wrap}
+.ex .card{height:34px;margin-left:-6px}.ex .card:first-child{margin-left:0}
+.ex .card .tl{font-size:10px}.ex .card .mid{display:none}
+.ex .sp{width:9px}.ex .vs{margin:0 8px;font-size:12px;color:#e4bfa0;font-weight:800}
+.good{color:#7ff0bf;font-weight:800}.bad{color:#ff8d8d;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:#cfa98e;font-size:12px}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+select{background:#40202c;color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit}
+#toast{position:fixed;left:50%;top:13%;transform:translate(-50%,-10px);background:var(--cream);color:#2a1300;font-weight:800;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all .25s;z-index:30;font-size:14px;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<main id="lobby" class="view on">
+  <div class="fan" id="fan"></div>
+  <h1 class="logo">Tiến <span>Lên</span></h1>
+  <div class="tag">Miền Nam · Southern rules</div>
+  <div class="panel">
+    <input class="txt" id="name" maxlength="14" placeholder="Your name" autocomplete="off">
+    <button class="btn" id="bPlay">Deal me in</button>
+    <div class="two"><button class="btn alt" id="bRules">Rules</button><button class="btn alt" id="bSet">Settings</button></div>
+    <p class="note">You play against 3 computer players. Session scores are kept until you close the tab.</p>
+  </div>
+</main>
+
+<main id="game" class="view">
+  <div id="top">
+    <div class="t">Tiến <span>Lên</span></div>
+    <div style="display:flex;gap:6px">
+      <button class="pill" id="bScores">Scores</button>
+      <button class="pill" id="bRules2">Rules</button>
+      <button class="pill" id="bSnd">Sound on</button>
+      <button class="pill" id="bQuit">Leave</button>
+    </div>
+  </div>
+  <div id="felt">
+    <div class="seat" id="s2"></div><div class="seat" id="s3"></div>
+    <div id="center"><div id="pile"></div><div id="plbl"></div></div>
+    <div class="seat" id="s1"></div>
+    <div id="banner"></div>
+  </div>
+  <div id="status"></div>
+  <div id="tbar"><i id="tfill"></i></div>
+  <div id="tsec"></div>
+  <div id="acts">
+    <button class="btn alt" id="bSort">Sort: rank</button>
+    <button class="btn alt" id="bClear">Clear</button>
+    <button class="btn jade" id="bHint">Hint</button>
+    <button class="btn alt" id="bPass">Pass</button>
+    <button class="btn" id="bGo">Play</button>
+  </div>
+  <div id="hand"></div>
+</main>
+
+<div class="ov" id="ovRules"><div class="box">
+  <h2>Rules: Tiến Lên Miền Nam</h2>
+  <div class="tabs" id="rtabs"></div>
+  <div id="rbody"></div>
+  <button class="btn" data-close>Got it</button>
+</div></div>
+
+<div class="ov" id="ovSet"><div class="box">
+  <h2>Settings</h2>
+  <div class="row"><span>Sound effects</span><input type="checkbox" id="oSound"></div>
+  <div class="row"><span>Instant wins<small>Optional: four 2s, six pairs or a dragon in your starting hand ends the game</small></span><input type="checkbox" id="oInstant"></div>
+  <div class="row"><span>Pay for cutting 2s<small>Standard: the player whose 2s are cut pays the cutter</small></span><input type="checkbox" id="oChop"></div>
+  <div class="row"><span>Leftover 2s penalty<small>Standard: last place pays the winner for 2s still held</small></span><input type="checkbox" id="oPen"></div>
+  <div class="row"><span>Allow 2 pairs in a row<small>Optional: the default minimum is 3 pairs</small></span><input type="checkbox" id="oTwo"></div>
+  <div class="row"><span>20-second turn timer<small>Standard: run out of time and you pass, or play your lowest card if you are leading</small></span><input type="checkbox" id="oTimer"></div>
+  <div class="row"><span>Computer speed</span><select id="oSpeed"><option value="1.6">Slow</option><option value="1">Normal</option><option value="0.4">Fast</option></select></div>
+  <p style="font-size:12.5px;color:#cfa98e">Rule changes apply from the next deal.</p>
+  <button class="btn" data-close>Done</button>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="box">
+  <h2 id="eTitle"></h2>
+  <p id="eSub" style="text-align:center"></p>
+  <table id="eTable"></table>
+  <button class="btn" id="bNext">Deal next game</button>
+  <button class="link" id="bLobby">Back to lobby</button>
+</div></div>
+
+<div class="ov" id="ovScores"><div class="box">
+  <h2>Session scores</h2><table id="sTable"></table>
+  <button class="btn" data-close>Close</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const R=["3","4","5","6","7","8","9","10","J","Q","K","A","2"],S=["\u2660","\u2663","\u2666","\u2665"];
+const rk=c=>c>>2,su=c=>c&3,asc=(a,b)=>a-b,isRed=c=>su(c)>=2;
+const twoVal=c=>rk(c)===12?(isRed(c)?2:1):0;   // black 2 = 1 unit, red 2 = 2 units
+const cname=c=>R[rk(c)]+S[su(c)];
+
+/* ---------------- settings ---------------- */
+const store={get(k,d){try{const v=localStorage.getItem("tl_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("tl_"+k,JSON.stringify(v))}catch(e){}}};
+const OPT=Object.assign({sound:true,instant:true,chop:true,pen:true,two:false,timer:true,speed:1},store.get("opt",{}));
+const TURN_MS=20000;
+const saveOpt=()=>store.set("opt",OPT);
+
+/* ---------------- rules engine (pure) ---------------- */
+// card id = rank*4+suit ; rank 0..12 = 3..2 ; suit 0..3 = spade, club, diamond, heart
+function classify(ids){
+  const c=[...ids].sort(asc),n=c.length;if(!n)return null;
+  const top=c[n-1],r0=rk(c[0]);
+  if(c.every(x=>rk(x)===r0))return n<=4?{type:["single","pair","triple","quad"][n-1],len:n,top}:null;
+  if(rk(top)===12)return null;                                   // a 2 never joins a run
+  if(n>=3&&c.every((x,i)=>!i||rk(x)===rk(c[i-1])+1))return{type:"seq",len:n,top};
+  const minPairs=OPT.two?2:3;
+  if(n%2===0&&n/2>=minPairs){
+    let ok=true;
+    for(let i=0;i<n;i+=2){if(rk(c[i])!==rk(c[i+1])||(i&&rk(c[i])!==rk(c[i-2])+1))ok=false}
+    if(ok)return{type:"dseq",len:n/2,top};
+  }
+  return null;
+}
+function beats(a,b){
+  if(a.type===b.type&&a.len===b.len)return a.top>b.top;
+  const two=rk(b.top)===12,quad=a.type==="quad",dq=m=>a.type==="dseq"&&a.len>=m;
+  if(b.type==="single"&&two)return quad||dq(3);
+  if(b.type==="pair"&&two)return quad||dq(4);
+  if(b.type==="triple"&&two)return dq(5);
+  if(b.type==="dseq"&&b.len===3)return quad||dq(4);
+  if(b.type==="quad")return dq(4);
+  if(b.type==="dseq"&&b.len===4)return dq(5);
+  return false;
+}
+const describe=m=>({single:"a single",pair:"a pair",triple:"three of a kind",quad:"four of a kind",seq:"a run of "+m.len,dseq:m.len+" pairs in a row"})[m.type];
+function instantKind(h){
+  const cnt=Array(13).fill(0);h.forEach(c=>cnt[rk(c)]++);
+  if(cnt[12]===4)return"four 2s";
+  if(cnt.slice(0,12).every(x=>x>0))return"a dragon (3 to A)";
+  if(cnt.reduce((s,x)=>s+(x>>1),0)>=6)return"six pairs";
+  return null;
+}
+function newGame(leader){
+  const d=[...Array(52).keys()];
+  for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  const G={hands:[0,1,2,3].map(i=>d.slice(i*13,i*13+13).sort(asc)),turn:0,cur:null,passed:[0,0,0,0].map(()=>false),fin:[0,0,0,0].map(()=>false),
+    place:[],must:null,over:false,instant:null,pend:null,played:[0,0,0,0],chopNet:[0,0,0,0],base:[0,0,0,0],pen:[0,0,0,0],total:[0,0,0,0],notes:[]};
+  if(OPT.instant){for(let s=0;s<4;s++){const k=instantKind(G.hands[s]);if(k){G.instant={seat:s,kind:k};G.over=true;G.turn=-1;G.place=[s,...[0,1,2,3].filter(x=>x!==s)];settle(G);return G}}}
+  if(leader==null){G.turn=G.hands.findIndex(h=>h.includes(0));G.must=0}else G.turn=leader;
+  return G;
+}
+function check(G,seat,ids){
+  if(G.over||G.turn!==seat)return"It is not your turn";
+  if(!ids.length||ids.some(c=>!G.hands[seat].includes(c)))return"Select some of your cards first";
+  const m=classify(ids);
+  if(!m)return"That is not a valid combination";
+  if(G.cur){if(!beats(m,G.cur.m))return m.type===G.cur.m.type&&m.len===G.cur.m.len?"It does not beat the table":"You must play the same type and length, or cut a 2"}
+  else if(G.must!=null&&!ids.includes(G.must))return"The first play must include the "+cname(G.must);
+  return null;
+}
+function advance(G,from){
+  for(let i=1;i<=4;i++){
+    const s=(from+i)%4;
+    if(s===G.cur.by){G.cur=null;G.pend=null;G.passed.fill(false);let l=s;while(G.fin[l])l=(l+1)%4;G.turn=l;return true}
+    if(!G.fin[s]&&!G.passed[s]){G.turn=s;return false}
+  }
+  return false;
+}
+function play(G,seat,ids){
+  const err=check(G,seat,ids);if(err)return{error:err};
+  const m=classify(ids),res={ok:true,cut:false,amt:0,m};
+  if(G.cur&&(m.type!==G.cur.m.type||m.len!==G.cur.m.len)){
+    res.cut=true;const prev=G.cur;
+    if(OPT.chop){
+      const v=prev.cards.reduce((s,c)=>s+twoVal(c),0);
+      if(v>0){G.chopNet[prev.by]-=v;G.chopNet[seat]+=v;G.pend={from:prev.by,to:seat,amt:v};res.amt=v}
+      else if(G.pend){const p=G.pend;               // cutting a cut: the first cutter now pays the new cutter
+        G.chopNet[p.to]-=p.amt;G.chopNet[p.from]+=p.amt;
+        G.chopNet[p.to]-=p.amt;G.chopNet[seat]+=p.amt;
+        G.pend={from:p.to,to:seat,amt:p.amt};res.amt=p.amt}
+    }
+  }
+  G.must=null;G.hands[seat]=G.hands[seat].filter(c=>!ids.includes(c));G.played[seat]++;
+  G.cur={m,cards:[...ids].sort(asc),by:seat};
+  if(!G.hands[seat].length){
+    G.fin[seat]=true;G.place.push(seat);
+    const left=[0,1,2,3].filter(s=>!G.fin[s]);
+    if(left.length<=1){G.place.push(...left);G.over=true;G.turn=-1;settle(G);res.over=true;return res}
+  }
+  advance(G,seat);return res;
+}
+function pass(G,seat){
+  if(G.over||G.turn!==seat||!G.cur)return{error:"You cannot pass now"};
+  G.passed[seat]=true;advance(G,seat);return{ok:true};
+}
+function settle(G){
+  const p=G.place;
+  if(G.instant){G.base[p[0]]=6;p.slice(1).forEach(s=>G.base[s]=-2)}
+  else{[2,1,-1,-2].forEach((v,i)=>G.base[p[i]]=v);
+    if(OPT.pen){const last=p[3],v=G.hands[last].reduce((s,c)=>s+twoVal(c),0);
+      if(v){G.pen[last]-=v;G.pen[p[0]]+=v;G.notes.push(v+" point"+(v>1?"s":"")+" for 2s still held by last place")}
+      if(!G.played[last]){G.pen[last]-=2;G.pen[p[0]]+=2;G.notes.push("Last place never played a card (burnt): 2 points")}}}
+  for(let s=0;s<4;s++)G.total[s]=G.base[s]+G.chopNet[s]+G.pen[s];
+}
+
+/* ---------------- computer players ---------------- */
+function combosOf(hand){
+  const by=Array.from({length:13},()=>[]);[...hand].sort(asc).forEach(c=>by[rk(c)].push(c));
+  const out=[],add=cards=>{const m=classify(cards);if(m)out.push({cards,m})};
+  for(let r=0;r<13;r++){const g=by[r];g.forEach(c=>add([c]));
+    for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){add([g[i],g[j]]);for(let k=j+1;k<g.length;k++)add([g[i],g[j],g[k]])}
+    if(g.length===4)add(g.slice())}
+  for(let s=0;s<11;s++){const base=[];for(let e=s;e<12&&by[e].length;e++){if(e-s>=2)by[e].forEach(t=>add([...base,t]));base.push(by[e][0])}}
+  const minP=OPT.two?2:3;
+  for(let s=0;s<11;s++){const base=[];for(let e=s;e<12&&by[e].length>=2;e++){const g=by[e];
+    if(e-s+1>=minP){add([...base,g[0],g[1]]);if(g.length>2)add([...base,g[g.length-2],g[g.length-1]])}
+    base.push(g[0],g[1])}}
+  return out;
+}
+function cpuChoose(G,seat,hint){
+  const hand=G.hands[seat],all=combosOf(hand);
+  if(!G.cur){
+    let opts=G.must!=null?all.filter(x=>x.cards.includes(G.must)):all;
+    const whole=opts.find(x=>x.cards.length===hand.length);if(whole)return whole.cards;
+    const low=G.must!=null?G.must:hand[0];
+    let cand=opts.filter(x=>x.cards.includes(low)&&x.m.type!=="quad");
+    if(!cand.length)cand=opts;
+    cand.sort((a,b)=>b.cards.length-a.cards.length||a.m.top-b.m.top);
+    return cand[0].cards;
+  }
+  const cur=G.cur.m,can=all.filter(x=>beats(x.m,cur));
+  if(!can.length)return null;
+  const fin=can.find(x=>x.cards.length===hand.length);if(fin)return fin.cards;
+  const same=can.filter(x=>x.m.type===cur.type&&x.m.len===cur.len).sort((a,b)=>a.m.top-b.m.top);
+  let minOpp=13;for(let s=0;s<4;s++)if(s!==seat&&!G.fin[s])minOpp=Math.min(minOpp,G.hands[s].length);
+  if(same.length){
+    const m=same[0];
+    if(!hint&&rk(m.m.top)===12&&rk(cur.top)<9&&hand.length>5&&minOpp>3)return null;   // keep 2s back early
+    if(!hint&&rk(m.m.top)>=11&&hand.length>8&&minOpp>5&&Math.random()<.35)return null;
+    return m.cards;
+  }
+  can.sort((a,b)=>a.cards.length-b.cards.length||a.m.top-b.m.top);                   // a cut
+  if(!hint&&minOpp>4&&Math.random()<.3)return null;
+  return can[0].cards;
+}
+
+/* ---------------- audio ---------------- */
+const A={ctx:null,
+  go(){if(!OPT.sound)return false;if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}}if(this.ctx.state==="suspended")this.ctx.resume();return true},
+  t(f,d,type="triangle",v=.15,delay=0,slide=0){if(!this.go())return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)},
+  s(n){switch(n){
+    case"sel":this.t(640,.05,"square",.05);break;
+    case"card":this.t(260,.09,"triangle",.22,0,-90);break;
+    case"pass":this.t(190,.14,"sine",.14);break;
+    case"bad":this.t(130,.2,"sawtooth",.1);break;
+    case"turn":this.t(784,.1,"triangle",.1);this.t(1047,.16,"triangle",.1,.09);break;
+    case"chop":this.t(110,.4,"sawtooth",.22,0,-60);this.t(220,.2,"square",.1);break;
+    case"win":[523,659,784,1046,1318].forEach((f,i)=>this.t(f,.25,"triangle",.2,i*.11));break;
+    case"lose":[392,330,262].forEach((f,i)=>this.t(f,.3,"sawtooth",.1,i*.18));break}}
+};
+
+/* ---------------- UI ---------------- */
+const NAMES=["You","Lan","Minh","Hoa"],COL=["#f2c14e","#8fd3ff","#c9a7ff","#8ff0b5"];
+let G=null,sel=new Set(),hintIds=[],bySuit=false,timer=null,lastWinner=null,session=[0,0,0,0],games=0,says=["","","",""],busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function card(c,cls=""){const d=document.createElement("div");d.className="card"+(isRed(c)?" red":"")+(cls?" "+cls:"");
+  d.innerHTML=`<div class="tl"><b>${R[rk(c)]}</b>${S[su(c)]}</div><div class="mid">${S[su(c)]}</div>`;d.dataset.c=c;return d}
+const back=()=>{const d=document.createElement("div");d.className="card back";return d};
+let toastT;const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),2000)};
+const view=id=>document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id));
+const open=id=>$(id).classList.add("on"),shut=id=>$(id).classList.remove("on");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".ov").classList.remove("on"));
+
+// lobby
+(function(){const f=$("fan");[48+3,4*7+1,4*9+2,4*11,4*12+0].forEach((id,i)=>{const c=card(id);c.style.transform=`translateX(-50%) rotate(${(i-2)*17}deg)`;c.style.marginLeft=(i-2)*30+"px";c.style.zIndex=i;f.appendChild(c)})})();
+$("name").value=store.get("name","");
+$("bPlay").onclick=()=>{A.go();NAMES[0]=$("name").value.trim()||"You";store.set("name",$("name").value.trim());session=[0,0,0,0];games=0;lastWinner=null;view("game");deal()};
+$("bRules").onclick=$("bRules2").onclick=()=>open("ovRules");
+$("bSet").onclick=()=>{syncOpts();open("ovSet")};
+$("bQuit").onclick=()=>{clearTimeout(timer);stopTimer();G=null;shut("ovEnd");view("lobby")};
+$("bLobby").onclick=$("bQuit").onclick;
+$("bSnd").onclick=()=>{OPT.sound=!OPT.sound;saveOpt();$("bSnd").textContent=OPT.sound?"Sound on":"Sound off"};
+$("bScores").onclick=()=>{drawSession();open("ovScores")};
+$("bNext").onclick=()=>{shut("ovEnd");deal()};
+
+// settings
+function syncOpts(){$("oSound").checked=OPT.sound;$("oInstant").checked=OPT.instant;$("oChop").checked=OPT.chop;$("oPen").checked=OPT.pen;$("oTwo").checked=OPT.two;$("oTimer").checked=OPT.timer;$("oSpeed").value=String(OPT.speed)}
+[["oSound","sound"],["oInstant","instant"],["oChop","chop"],["oPen","pen"],["oTwo","two"],["oTimer","timer"]].forEach(([id,k])=>$(id).onchange=e=>{OPT[k]=e.target.checked;saveOpt();if(k==="timer")startTurnTimer();$("bSnd").textContent=OPT.sound?"Sound on":"Sound off"});
+$("oSpeed").onchange=e=>{OPT.speed=+e.target.value;saveOpt()};
+syncOpts();$("bSnd").textContent=OPT.sound?"Sound on":"Sound off";
+
+// rules dialog
+const ex=(s)=>"<div class='ex'>"+s.split(" ").map(t=>t==="|"?"<span class='sp'></span>":t===">"?"<span class='vs'>beats</span>":card(R.indexOf(t.slice(0,-1))*4+"\u2660\u2663\u2666\u2665".indexOf(t.slice(-1))).outerHTML).join("")+"</div>";
+const RULES={
+ "Basics":()=>`<h3>Goal</h3><p>Four players get 13 cards each. The first to play all their cards wins. Play goes counter-clockwise, and play continues after the winner until the order of 2nd, 3rd and 4th is known.</p>
+ <h3>Card order</h3><p>Low to high: <b>3 4 5 6 7 8 9 10 J Q K A 2</b>. Suits break ties, low to high: <b>&spades; &lt; &clubs; &lt; &diams; &lt; &hearts;</b>. So 3&spades; is the lowest card and 2&hearts; is the highest.</p>
+ <h3>Starting</h3><p>In the first game the player holding 3&spades; starts and the first play must contain it. In later games the previous winner leads anything.</p>
+ <h3>Each turn</h3><ul><li>Play a higher combination of the <b>same type and length</b> as the table, or pass.</li><li>If you pass, you are out of that round until it ends.</li><li>When everyone else has passed, the last player to play starts a new round with any combination. If that player has already gone out, the next player starts.</li><li>Going out on a 2 is allowed.</li><li><b>You have 20 seconds</b> per turn. If time runs out you pass, or, if you are leading, your lowest card is played (the 3&spades; in the first game).</li></ul>`,
+ "Combinations":()=>`<table><tr><th>Name</th><th>What it is</th></tr>
+ <tr><td>Single (rác)</td><td>One card. Higher rank wins; same rank, higher suit wins.${ex("9\u2663 > 9\u2660")}</td></tr>
+ <tr><td>Pair (đôi)</td><td>Two cards of one rank. Compared by the higher suit.${ex("7\u2660 7\u2665 > 7\u2663 7\u2666")}</td></tr>
+ <tr><td>Three of a kind (sám cô)</td><td>Three cards of one rank.${ex("5\u2663 5\u2666 5\u2665")}</td></tr>
+ <tr><td>Run (sảnh)</td><td>3 or more cards in rank order, any suits. Compared by the top card. A 2 is never in a run, and runs do not wrap (Q-K-A is valid, K-A-2 is not).${ex("4\u2660 5\u2666 6\u2663 7\u2665")}</td></tr>
+ <tr><td>Pairs in a row (đôi thông)</td><td>3 or more pairs of consecutive ranks (2 pairs is an optional setting). No 2s.${ex("6\u2660 6\u2666 | 7\u2663 7\u2665 | 8\u2660 8\u2666")}</td></tr>
+ <tr><td>Four of a kind (tứ quý)</td><td>All four cards of one rank.${ex("J\u2660 J\u2663 J\u2666 J\u2665")}</td></tr></table>
+ <h3>Not valid</h3><p><span class="bad">Invalid:</span> 9 9 10 (not a pair or run), 4-5-7 (gap), Q-K-A-2 (a 2 in a run), 3 3 4 4 (only 2 pairs by default), a five-card "full house".</p>`,
+ "Cutting 2s":()=>`<p>2s are the strongest cards, but some special plays beat them. This is called <b>chặt heo</b> (cutting a pig). These are the only plays that can beat a different type.</p>
+ <table><tr><th>You can beat</th><th>With</th></tr>
+ <tr><td>A single 2</td><td>Four of a kind, or 3 pairs in a row</td></tr>
+ <tr><td>A pair of 2s</td><td>Four of a kind, or 4 pairs in a row</td></tr>
+ <tr><td>Three 2s</td><td>5 pairs in a row</td></tr>
+ <tr><td>3 pairs in a row (a cut)</td><td>Four of a kind, or 4 pairs in a row</td></tr>
+ <tr><td>Four of a kind (a cut)</td><td>4 pairs in a row</td></tr>
+ <tr><td>4 pairs in a row (a cut)</td><td>5 pairs in a row</td></tr></table>
+ <h3>Payment (Standard)</h3><p>The player whose 2s are cut pays the cutter: a black 2 (&spades; &clubs;) is worth 1 point and a red 2 (&diams; &hearts;) 2 points. If a cut is itself cut, the first cutter pays the new cutter, and the original player is refunded.</p>`,
+ "Winning & scoring":()=>`<table><tr><th>Finish</th><th class="num">Points</th></tr><tr><td>1st out</td><td class="num pos">+2</td></tr><tr><td>2nd out</td><td class="num pos">+1</td></tr><tr><td>3rd out</td><td class="num neg">-1</td></tr><tr><td>4th (last)</td><td class="num neg">-2</td></tr></table>
+ <h3>Extras</h3><ul><li><b>Cutting 2s:</b> points paid between players as shown under Cutting 2s.</li><li><b>Leftover 2s (thối heo):</b> last place pays the winner 1 point per black 2 and 2 per red 2 still in hand.</li><li><b>Burnt (cháy):</b> if last place never played a card, they pay the winner 2 extra points.</li><li><b>Instant wins (tới trắng, optional):</b> if you are dealt four 2s, six pairs or a dragon (3 up to A, one of each) you win at once: +6 points, and each other player pays 2.</li></ul>
+ <h3>Invalid moves</h3><p>This game blocks illegal plays and tells you why. At a real table, an illegal play must be taken back before the next player acts. Once the next player acts, the play stands. Disputes are settled by the table majority.</p>`
+};
+(function(){const t=$("rtabs");let cur="Basics";const draw=()=>{t.innerHTML="";Object.keys(RULES).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.className=k===cur?"on":"";b.onclick=()=>{cur=k;draw()};t.appendChild(b)});$("rbody").innerHTML=RULES[cur]()};draw()})();
+
+/* ----- flow ----- */
+function deal(){
+  clearTimeout(timer);stopTimer();sel.clear();hintIds=[];says=["","","",""];busy=false;
+  G=newGame(lastWinner);render();
+  if(G.instant){const s=G.instant.seat;banner("TỚI TRẮNG!");A.s(s===0?"win":"lose");setTimeout(finish,1700);setStatus((s===0?"You were":NAMES[s]+" was")+" dealt "+G.instant.kind,s===0);return}
+  setStatus(G.turn===0?(G.must!=null?"You hold the 3\u2660: you start":"You lead: play anything"):NAMES[G.turn]+(G.must!=null?" holds the 3\u2660":" leads"),G.turn===0);
+  next();
+}
+function setStatus(t,you){const s=$("status");s.textContent=t;s.className=you?"you":""}
+function banner(t){const b=$("banner");b.textContent=t;b.classList.remove("go");void b.offsetWidth;b.classList.add("go")}
+function render(){seats();pile();hand();btns()}
+function seats(){
+  [[1,"s1"],[2,"s2"],[3,"s3"]].forEach(([s,id])=>{
+    const el=$(id),pl=G.place.indexOf(s);
+    el.className="seat"+(G.turn===s?" turn":"")+(G.passed[s]||G.fin[s]?" out":"");
+    const st=pl>=0?`<div class="st win">${["1st","2nd","3rd","4th"][pl]}</div>`:G.passed[s]?`<div class="st">Passed</div>`:`<div class="st">${says[s]||"&nbsp;"}</div>`;
+    el.innerHTML=`<div class="av" style="background:${COL[s]}">${NAMES[s][0]}</div><div class="nm">${NAMES[s]}</div><div class="cnt"><div class="card back"></div>${G.hands[s].length}</div>${st}<div class="sc">${session[s]>0?"+":""}${session[s]} pts</div>`;
+  });
+}
+function pile(){
+  const p=$("pile");p.innerHTML="";p.classList.remove("drop");
+  if(G.cur){G.cur.cards.forEach(c=>p.appendChild(card(c)));void p.offsetWidth;p.classList.add("drop");
+    $("plbl").textContent=(G.cur.by===0?"You":NAMES[G.cur.by])+" played "+describe(G.cur.m)}
+  else $("plbl").textContent=G.over?"":"Table clear: lead any combination";
+}
+function hand(){
+  const h=$("hand");h.innerHTML="";
+  const cs=[...G.hands[0]];if(bySuit)cs.sort((a,b)=>su(a)-su(b)||a-b);
+  cs.forEach(c=>{const e=card(c,(sel.has(c)?"sel ":"")+(hintIds.includes(c)?"hint":""));
+    e.onclick=()=>{if(G.over)return;A.s("sel");sel.has(c)?sel.delete(c):sel.add(c);hintIds=[];hand();btns();liveHint()};h.appendChild(e)});
+}
+function liveHint(){
+  if(G.turn!==0||G.over)return;
+  if(!sel.size){setStatus(G.cur?"Your turn: beat the table or pass":"Your turn: lead any combination",true);return}
+  const err=check(G,0,[...sel]);const m=classify([...sel]);
+  setStatus(err?err:"Ready: "+describe(m),!err);
+}
+function btns(){
+  const mine=G&&G.turn===0&&!G.over;
+  $("bGo").disabled=!mine||!sel.size;$("bPass").disabled=!mine||!G.cur;$("bHint").disabled=!mine;$("bClear").disabled=!sel.size;
+}
+/* ----- 20-second turn timer ----- */
+let deadline=0,tickId=null,lastTick=0,beepSec=0;
+function stopTimer(){deadline=0;clearInterval(tickId);tickId=null;$("tbar").classList.remove("on","low");$("tsec").textContent="";$("tsec").classList.remove("low")}
+function startTurnTimer(){
+  stopTimer();
+  if(!OPT.timer||!G||G.over||G.turn!==0||!$("game").classList.contains("on"))return;
+  deadline=performance.now()+TURN_MS;lastTick=performance.now();beepSec=0;
+  $("tbar").classList.add("on");tickId=setInterval(tick,100);tick();
+}
+function tick(){
+  if(!deadline||!G||G.over||G.turn!==0){stopTimer();return}
+  const now=performance.now();
+  if(document.querySelector(".ov.on")||document.hidden){deadline+=now-lastTick;lastTick=now;return}   // paused while a dialog is open
+  lastTick=now;
+  const ms=Math.max(0,deadline-now),sec=Math.ceil(ms/1000),low=ms<=5000;
+  $("tfill").style.width=(ms/TURN_MS*100)+"%";
+  $("tbar").classList.toggle("low",low);$("tsec").classList.toggle("low",low);
+  $("tsec").textContent=sec+"s";
+  if(low&&sec<=3&&sec>0&&sec!==beepSec){beepSec=sec;A.t(1250,.06,"square",.08)}
+  if(ms<=0)autoMove();
+}
+function autoMove(){
+  stopTimer();if(!G||G.over||G.turn!==0)return;
+  sel.clear();hintIds=[];
+  if(G.cur){toast("Time is up: you pass");pass(G,0);A.s("pass");say(0,"Pass");next();return}
+  const ids=[G.must!=null?G.must:G.hands[0][0]];
+  toast("Time is up: "+cname(ids[0])+" played");
+  const r=play(G,0,ids);afterPlay(0,r);next();
+}
+function next(){
+  render();
+  if(G.over){stopTimer();return finish()}
+  if(G.turn===0){setStatus(G.cur?"Your turn: beat the table or pass":"Your turn: lead any combination",true);A.s("turn");startTurnTimer();return}
+  stopTimer();
+  setStatus(NAMES[G.turn]+" is thinking...");
+  timer=setTimeout(cpuMove,(650+Math.random()*650)*OPT.speed);
+}
+function afterPlay(seat,r){
+  A.s(r.cut?"chop":"card");
+  say(seat,describe(r.m).replace(/^a /,""));
+  if(r.cut){banner("CHẶT HEO!");$("felt").classList.remove("shake");void $("felt").offsetWidth;$("felt").classList.add("shake");
+    toast((seat===0?"You cut":NAMES[seat]+" cut")+(r.amt?" for "+r.amt+" point"+(r.amt>1?"s":""):""))}
+  if(G.fin[seat]&&!r.over)toast((seat===0?"You are":NAMES[seat]+" is")+" out: "+["1st","2nd","3rd"][G.place.indexOf(seat)]+"!");
+}
+function say(s,t){says[s]=t;clearTimeout(say["t"+s]);say["t"+s]=setTimeout(()=>{says[s]="";if(G)seats()},1800)}
+function cpuMove(){
+  if(!G||G.over)return;
+  const s=G.turn,ids=cpuChoose(G,s,false);
+  if(ids){const r=play(G,s,ids);if(r.error){const f=cpuChoose(G,s,true);if(f){afterPlay(s,play(G,s,f))}else{pass(G,s)}}else afterPlay(s,r)}
+  else{pass(G,s);A.s("pass");say(s,"Pass")}
+  if(!G.cur&&!G.over&&G.turn!==s)setTimeout(()=>{},0);
+  next();
+}
+function humanPlay(){
+  if(!G||G.turn!==0||G.over)return;
+  const ids=[...sel],err=check(G,0,ids);
+  if(err){A.s("bad");toast(err);return}
+  const r=play(G,0,ids);sel.clear();hintIds=[];afterPlay(0,r);next();
+}
+function humanPass(){
+  if(!G||G.turn!==0||G.over||!G.cur)return;
+  pass(G,0);A.s("pass");sel.clear();hintIds=[];say(0,"Pass");next();
+}
+$("bGo").onclick=()=>{A.go();humanPlay()};
+$("bPass").onclick=()=>{A.go();humanPass()};
+$("bClear").onclick=()=>{sel.clear();hintIds=[];hand();btns();liveHint()};
+$("bSort").onclick=()=>{bySuit=!bySuit;$("bSort").textContent="Sort: "+(bySuit?"suit":"rank");hand()};
+$("bHint").onclick=()=>{A.go();const ids=cpuChoose(G,0,true);if(!ids){toast("Nothing beats the table: pass");hintIds=[]}else{hintIds=ids;sel.clear()}hand();btns()};
+addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("on")||document.querySelector(".ov.on"))return;
+  if(e.key==="Enter")humanPlay();else if(e.key===" "||e.key.toLowerCase()==="p"){e.preventDefault();humanPass()}else if(e.key==="Escape")$("bClear").click();
+});
+
+/* ----- end of game ----- */
+function finish(){
+  const p=G.place,w=p[0];lastWinner=w;games++;
+  for(let s=0;s<4;s++)session[s]+=G.total[s];
+  A.s(w===0?"win":"lose");
+  $("eTitle").textContent=w===0?"You win!":NAMES[w]+" wins";
+  $("eSub").textContent=G.instant?NAMES[G.instant.seat].replace("You","You")+" won instantly with "+G.instant.kind+".":(G.notes.join(". ")||"Game "+games+" finished.");
+  const f=n=>`<td class="num ${n>0?"pos":n<0?"neg":""}">${n>0?"+":""}${n}</td>`;
+  $("eTable").innerHTML=`<tr><th>Player</th><th>Place</th><th class="num">Place pts</th><th class="num">Cuts</th><th class="num">Other</th><th class="num">Game</th></tr>`+
+   p.map((s,i)=>`<tr class="${s===0?"me":""}"><td>${NAMES[s]}</td><td>${["1st","2nd","3rd","4th"][i]}</td>${f(G.base[s])}${f(G.chopNet[s])}${f(G.pen[s])}${f(G.total[s])}</tr>`).join("");
+  hintIds=[];render();setTimeout(()=>open("ovEnd"),w===0?900:700);
+}
+function drawSession(){
+  const order=[0,1,2,3].sort((a,b)=>session[b]-session[a]);
+  $("sTable").innerHTML=`<tr><th>Player</th><th class="num">Total (${games} game${games===1?"":"s"})</th></tr>`+order.map(s=>`<tr class="${s===0?"me":""}"><td>${NAMES[s]}</td><td class="num ${session[s]>0?"pos":session[s]<0?"neg":""}">${session[s]>0?"+":""}${session[s]}</td></tr>`).join("");
+}
+window.__tl={classify,beats,newGame,play,pass,check,cpuChoose,OPT,combosOf,twoVal};
+})();
+</script>
+</body>
+</html>
